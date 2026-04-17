@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { render, screen, fireEvent } from '@testing-library/react';
 import { vi, describe, it, expect, beforeEach } from 'vitest';
 import CartPage from './CartPage';
 import { CartContext, CartItem } from '../context/CartContext';
@@ -15,8 +15,10 @@ vi.mock('./Footer', () => ({
 vi.mock('./CheckoutModal', () => ({
     default: ({ onConfirm, onCancel }: { onConfirm: () => void; onCancel: () => void }) => (
         <div data-testid="checkout-modal">
-            <button onClick={onConfirm} data-testid="confirm-checkout">Confirm</button>
-            <button onClick={onCancel} data-testid="cancel-checkout">Cancel</button>
+            <h2>Are you sure?</h2>
+            <p>Do you want to proceed with the checkout?</p>
+            <button onClick={onConfirm}>Continue Checkout</button>
+            <button onClick={onCancel}>Return to cart</button>
         </div>
     )
 }));
@@ -110,7 +112,7 @@ describe('CartPage', () => {
         renderWithCartContext();
         
         const checkoutBtn = screen.getByRole('button', { name: /checkout/i });
-        checkoutBtn.click();
+        fireEvent.click(checkoutBtn);
         
         expect(screen.getByTestId('checkout-modal')).toBeInTheDocument();
     });
@@ -119,12 +121,12 @@ describe('CartPage', () => {
         renderWithCartContext();
         
         const checkoutBtn = screen.getByRole('button', { name: /checkout/i });
-        checkoutBtn.click();
+        fireEvent.click(checkoutBtn);
         
         expect(screen.getByTestId('checkout-modal')).toBeInTheDocument();
         
-        const cancelBtn = screen.getByTestId('cancel-checkout');
-        cancelBtn.click();
+        const cancelBtn = screen.getByRole('button', { name: /return to cart/i });
+        fireEvent.click(cancelBtn);
         
         expect(screen.queryByTestId('checkout-modal')).not.toBeInTheDocument();
     });
@@ -133,10 +135,10 @@ describe('CartPage', () => {
         renderWithCartContext();
         
         const checkoutBtn = screen.getByRole('button', { name: /checkout/i });
-        checkoutBtn.click();
+        fireEvent.click(checkoutBtn);
         
-        const confirmBtn = screen.getByTestId('confirm-checkout');
-        confirmBtn.click();
+        const confirmBtn = screen.getByRole('button', { name: /continue checkout/i });
+        fireEvent.click(confirmBtn);
         
         expect(screen.getByText('Your order has been processed!')).toBeInTheDocument();
         expect(mockCartContext.clearCart).toHaveBeenCalled();
@@ -146,20 +148,20 @@ describe('CartPage', () => {
         renderWithCartContext();
         
         const checkoutBtn = screen.getByRole('button', { name: /checkout/i });
-        checkoutBtn.click();
+        fireEvent.click(checkoutBtn);
         
-        const confirmBtn = screen.getByTestId('confirm-checkout');
-        confirmBtn.click();
+        const confirmBtn = screen.getByRole('button', { name: /continue checkout/i });
+        fireEvent.click(confirmBtn);
         
-        expect(screen.getByText('Test Product 1')).toBeInTheDocument();
-        expect(screen.getByText('Test Product 2')).toBeInTheDocument();
+        expect(screen.getByText('Your order has been processed!')).toBeInTheDocument();
+        expect(screen.queryByTestId('checkout-modal')).not.toBeInTheDocument();
     });
 
     it('calls removeFromCart when remove button is clicked', () => {
         renderWithCartContext();
         
         const removeButtons = screen.getAllByRole('button', { name: /remove from cart/i });
-        removeButtons[0].click();
+        fireEvent.click(removeButtons[0]);
         
         expect(mockCartContext.removeFromCart).toHaveBeenCalledWith('1');
     });
@@ -168,7 +170,7 @@ describe('CartPage', () => {
         renderWithCartContext();
         
         const increaseButtons = screen.getAllByRole('button', { name: '+' });
-        increaseButtons[0].click();
+        fireEvent.click(increaseButtons[0]);
         
         expect(mockCartContext.increaseQuantity).toHaveBeenCalledWith('1');
     });
@@ -177,7 +179,7 @@ describe('CartPage', () => {
         renderWithCartContext();
         
         const decreaseButtons = screen.getAllByRole('button', { name: '-' });
-        decreaseButtons[0].click();
+        fireEvent.click(decreaseButtons[0]);
         
         expect(mockCartContext.decreaseQuantity).toHaveBeenCalledWith('1');
     });
